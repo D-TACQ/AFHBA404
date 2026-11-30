@@ -123,6 +123,8 @@ public:
 	static ACQ* factory(int devnum, string _name, VI _vi, VO _vo, VI _vi_offsets,
     		VO _vo_offsets, VI& sys_vi_cursor, VO& sys_vo_cursor);
 
+	string vi_outfile;	/**< optional VI["outfile"] → OUTDIR/outfile */
+	string vo_outfile;	/**< optional VO["outfile"] → OUTDIR/outfile */
     friend class HBA;
 };
 

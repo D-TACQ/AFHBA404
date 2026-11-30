@@ -90,6 +90,14 @@ class ACQ_HW_BASE: public ACQ
 		fprintf(stderr, "stored %s, len=%d\n", fname, nw);
 	}
 
+	static string store_path(const char* outdir, const string& fname) {
+		if (!outdir || !*outdir) outdir = ".";
+		size_t n = strlen(outdir);
+		if (outdir[n-1] == '/')
+			return string(outdir) + fname;
+		return string(outdir) + "/" + fname;
+	}
+
 	virtual void store_clear(int shot) {
 		char _shot[20];
 		if (shot != NOSHOT){
@@ -97,8 +105,13 @@ class ACQ_HW_BASE: public ACQ
 		}else{
 			_shot[0] = '\0';
 		}
-		raw_store((getName()+_shot+"_VI.dat").c_str(), dev->lbuf_vi);
-		raw_store((getName()+_shot+"_VO.dat").c_str(), dev->lbuf_vo);
+		const char* outdir = Env::getenv("OUTDIR", ".");
+		string vi_name = !vi_outfile.empty() ? vi_outfile
+				: getName() + _shot + "_VI.dat";
+		string vo_name = !vo_outfile.empty() ? vo_outfile
+				: getName() + _shot + "_VO.dat";
+		raw_store(store_path(outdir, vi_name).c_str(), dev->lbuf_vi);
+		raw_store(store_path(outdir, vo_name).c_str(), dev->lbuf_vo);
 
 		dev->lbuf_vi.cursor = dev->lbuf_vi.base;
 		dev->lbuf_vo.cursor = dev->lbuf_vo.base;
