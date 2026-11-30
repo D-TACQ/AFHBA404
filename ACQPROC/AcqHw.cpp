@@ -90,6 +90,24 @@ class ACQ_HW_BASE: public ACQ
 		fprintf(stderr, "stored %s, len=%d\n", fname, nw);
 	}
 
+	static string build_filename(const char* fmt, const string& name, int shot) {
+		if (!fmt || !*fmt) return string();
+		string out(fmt);
+		auto repl = [&](const char* key, const string& val) {
+			const size_t klen = strlen(key);
+			for (size_t p; (p = out.find(key)) != string::npos; )
+				out.replace(p, klen, val);
+		};
+		char shot_s[20];
+		if (shot != NOSHOT)
+			snprintf(shot_s, sizeof(shot_s), "%d", shot);
+		else
+			shot_s[0] = '\0';
+		repl("{name}", name);
+		repl("{shot}", shot_s);
+		return out;
+	}
+
 	virtual void store_clear(int shot) {
 		char _shot[20];
 		if (shot != NOSHOT){
@@ -97,8 +115,18 @@ class ACQ_HW_BASE: public ACQ
 		}else{
 			_shot[0] = '\0';
 		}
-		raw_store((getName()+_shot+"_VI.dat").c_str(), dev->lbuf_vi);
-		raw_store((getName()+_shot+"_VO.dat").c_str(), dev->lbuf_vo);
+		string outfile = build_filename(Env::getenv("OUTFILE", (const char*)0), getName(), shot);
+		if (!outfile.empty()){
+			raw_store(outfile.c_str(), dev->lbuf_vi);
+		}else{
+			raw_store((getName()+_shot+"_VI.dat").c_str(), dev->lbuf_vi);
+		}
+		string vo_outfile = build_filename(Env::getenv("VO_OUTFILE", (const char*)0), getName(), shot);
+		if (!vo_outfile.empty()){
+			raw_store(vo_outfile.c_str(), dev->lbuf_vo);
+		}else{
+			raw_store((getName()+_shot+"_VO.dat").c_str(), dev->lbuf_vo);
+		}
 
 		dev->lbuf_vi.cursor = dev->lbuf_vi.base;
 		dev->lbuf_vo.cursor = dev->lbuf_vo.base;
