@@ -373,6 +373,16 @@ HBA& HBA::create(const char* json_def, int _maxsam)
 		ACQ *acq = ACQ::factory(hba_devnum+port, uut["name"], vi, vo, vi.offsets(), vo.offsets(), VI_sys, VO_sys);
 
 		try {
+			acq->vi_label = uut["VI"]["label"].get<string>();
+		} catch (exception& e) {
+			;
+		}
+		try {
+			acq->vo_label = uut["VO"]["label"].get<string>();
+		} catch (exception& e) {
+			;
+		}
+		try {
 			int wd_bit = uut["WD_BIT"].get<int>();
 			if (port == 0){
 				acq->wd_mask = 1 << wd_bit;
